@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Build a Ceiling Fan</title>
+<style>html,body{margin:0;background:#0a1224}
+.baf{--bg:#0a1224;--card:#101c36;--card2:#142446;--line:#24365c;--txt:#dbe6ff;--mut:#9fb3d9;--main:#f59a2b;--aux:#1a8cff;--ring:#3cc8f0;--good:#7CFC9A;--bad:#ff8a80;
+ background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;line-height:1.5;min-height:100vh;padding:14px 16px 40px;box-sizing:border-box;position:relative}
+.baf *{box-sizing:border-box}
+.baf .hd{max-width:1280px;margin:0 auto 10px}
+.baf .logo{display:flex;gap:14px;align-items:center}
+.baf .logo-ic{font-size:34px;color:var(--ring);background:var(--card);border:2px solid var(--line);border-radius:14px;width:54px;height:54px;display:grid;place-items:center}
+.baf h1{margin:0;font-size:26px;letter-spacing:.2px}
+.baf .logo p{margin:0;color:var(--mut);font-size:13px}
+.baf .stepper{max-width:1280px;margin:0 auto 12px;display:flex;gap:6px;flex-wrap:wrap}
+.baf .pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 12px 5px 6px;cursor:pointer;font:inherit;font-size:13px}
+.baf .pill .n{width:24px;height:24px;border-radius:50%;background:#1c2c52;display:grid;place-items:center;font-weight:700;font-size:12px}
+.baf .pill.cur{border-color:var(--ring);color:#fff}.baf .pill.cur .n{background:var(--ring);color:#06101f}
+.baf .pill.done .n{background:#1f6b46;color:#fff}.baf .pill.lock{opacity:.45;cursor:not-allowed}
+.baf .mn{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:16px;align-items:start}
+.baf .stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px}
+.baf .stage.s0,.baf .stage.s1,.baf .stage.s2{grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr)}
+.baf .stage.s0{grid-template-columns:1fr}
+.baf .colL,.baf .colR{display:flex;flex-direction:column;gap:12px;min-width:0}
+.baf .stator-svg,.baf .parts-svg,.baf .circuit-svg{width:100%;height:auto;display:block;background:#0c1730;border-radius:14px}
+.baf .stator-svg.small{max-width:340px;margin:0 auto}
+.baf .stator-svg .slot{cursor:pointer}.baf .stator-svg .slot.sel rect{stroke:#fff;fill:rgba(255,255,255,.12)}
+.baf .parts-svg .part{cursor:pointer;transition:opacity .2s}.baf .parts-svg .part.dim{opacity:.22}
+.baf .parts-svg .part.hl{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px var(--ring))}
+.baf .parts-svg .part.seen:not(.hl){filter:none}
+.baf .circuit-svg .term{cursor:pointer}.baf .circuit-svg .wire path{cursor:pointer}
+.baf .circuit-svg.shorted{outline:3px solid var(--bad)}
+.baf .card{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.baf .card h3{margin:0 0 6px;font-size:15px}.baf .card p{margin:6px 0;font-size:13.5px}
+.baf .muted{color:var(--mut)}
+.baf .sym{font-size:20px;color:#fff}
+.baf .nb{display:inline-block;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-weight:700;color:#fff;font-size:13px}.baf .nb.N{background:#e5484d}.baf .nb.S{background:#2bbf9b}
+.baf .tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:13.5px}
+.baf .tool{display:flex;gap:6px;align-items:center;color:var(--mut)}
+.baf .chk{display:flex;gap:6px;align-items:center;cursor:pointer;color:var(--txt)}
+.baf .btn{background:#1a2c52;color:var(--txt);border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+.baf .btn:hover:not(:disabled){border-color:var(--ring)}
+.baf .btn:disabled{opacity:.4;cursor:not-allowed}
+.baf .btn.primary{background:#15407a;border-color:#2c6fc4}
+.baf .btn.go{background:#1d6b46;border-color:#2fa56c;color:#fff}.baf .btn.stop{background:#7a2323;border-color:#c24444;color:#fff}
+.baf .btn.ghost{background:transparent}.baf .btn.mini{padding:4px 10px;font-size:12.5px}.baf .btn.mini.on{background:var(--ring);color:#06101f;border-color:var(--ring)}
+.baf .btn.big{font-size:17px;padding:12px 20px;font-weight:700}
+.baf .btn.pulse{animation:bafp 1.4s infinite}
+@keyframes bafp{0%,100%{box-shadow:0 0 0 0 rgba(124,252,154,.5)}50%{box-shadow:0 0 0 8px rgba(124,252,154,0)}}
+.baf .tray{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.baf .tray-t{font-size:13px;color:var(--mut);margin-bottom:6px}
+.baf .tray-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.baf .chip{border:2.5px solid;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13.5px;cursor:grab;background:#0f1b33;user-select:none;touch-action:none}
+.baf .chip.placed{opacity:.55}.baf .chip.sel{box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+.baf .dragghost{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;border:2.5px solid;border-radius:10px;padding:8px 12px;font-weight:700;background:#0f1b33;font-size:13.5px}
+.baf .note{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.baf .stepno{color:var(--ring);font-size:12px;text-transform:uppercase;letter-spacing:1.5px}
+.baf .note h2{margin:2px 0 8px;font-size:22px}
+.baf .idea{font-size:14.3px}.baf .idea p{margin:8px 0}.baf .idea ul{margin:6px 0 6px 18px;padding:0}
+.baf .taskwrap{margin:12px 0;background:#0e2147;border:1.5px dashed #2c6fc4;border-radius:12px;padding:10px 12px;font-size:14px}
+.baf .tk{display:inline-block;background:#2c6fc4;color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-right:6px}
+.baf .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.baf .fb-box{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.baf .fb{border-radius:10px;padding:8px 10px;font-size:13.5px;border:1.5px solid}
+.baf .fb.good{background:rgba(124,252,154,.08);border-color:#2f8b57}.baf .fb.bad{background:rgba(255,138,128,.09);border-color:#a4443d}.baf .fb.tip{background:rgba(255,213,107,.08);border-color:#8d7a31}
+.baf .progress{font-size:13px;color:var(--mut);margin:6px 0}
+.baf .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.baf .btn.choice.wrong{border-color:var(--bad);background:#3a1a1e}
+.baf .lab{padding:6px 0;font-size:13.5px}.baf .lab.done{color:var(--good)}
+.baf .cap-row{display:flex;align-items:center;gap:18px}
+.baf .plates{display:flex;gap:10px;align-items:center;height:80px;min-width:60px;justify-content:center}.baf .plates i{display:block;width:10px;background:#fff;border-radius:3px}
+.baf .cap-sl{flex:1}.baf .slider{width:100%}.baf .sl-lab{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.baf .power .prow,.baf .card .prow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}.baf .lbl{font-size:13px;color:var(--mut)}
+.baf .fanrow{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center}
+.baf .fan-svg{width:100%;height:auto}
+.baf .gauge .gt{font-size:13px;color:var(--mut)}.baf .gtrack{position:relative;height:16px;background:#0c1730;border-radius:8px;border:1.5px solid var(--line);margin:6px 0}
+.baf .gtrack i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#2c6fc4,var(--good));border-radius:8px}.baf .gtrack b{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff}
+.baf .gscale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut)}.baf .gstate{margin-top:6px;font-weight:600;font-size:13.5px}
+.baf .instr{background:var(--card2);border:1.5px solid var(--line);border-radius:14px;padding:10px}
+.baf .instr-row{display:flex;gap:8px;flex-wrap:wrap}.baf canvas.scope{width:100%;max-width:420px;height:auto;border-radius:8px}.baf canvas.phasor{width:130px;height:130px;border-radius:8px}
+.baf .instr-cap{margin:8px 0;font-size:13.5px;min-height:40px}
+.baf .qrow{display:grid;grid-template-columns:105px 1fr 110px;gap:8px;align-items:center;font-size:12.5px;color:var(--mut);margin:4px 0}
+.baf .qbar{height:12px;background:#0c1730;border:1.5px solid var(--line);border-radius:7px;overflow:hidden}.baf .qbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c27a1f,var(--good));transition:width .15s}
+.baf .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#124d33;border:1.5px solid #2fa56c;color:#fff;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:9998;max-width:90vw}.baf .toast.on{opacity:1;transform:translate(-50%,0)}
+.baf .modal{position:fixed;inset:0;background:rgba(5,10,22,.8);display:grid;place-items:center;z-index:9999;padding:16px}
+.baf .mc{background:var(--card);border:2px solid var(--ring);border-radius:18px;padding:22px 26px;max-width:640px;max-height:90vh;overflow:auto}.baf .mc li{margin:8px 0}
+@media (max-width:980px){.baf .mn{grid-template-columns:1fr}.baf .note{position:static;max-height:none}.baf .stage,.baf .stage.s1,.baf .stage.s2{grid-template-columns:1fr}}
+
+.baf .stage.s3{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.baf .stage.s5 .colL,.baf .stage.s6 .colL{position:sticky;top:10px;align-self:start}
+@media (max-width:980px){.baf .stage.s3,.baf .stage.s5,.baf .stage.s6{grid-template-columns:1fr}.baf .stage.s5 .colL,.baf .stage.s6 .colL{position:static}}
+</style></head>
+<body><div id="baf-app"></div>
+<script>
+/* ===================== CORE PHYSICS (no DOM) ===================== */
+const Cx = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],
+  mul:(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],
+  div:(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];},
+  abs:a=>Math.hypot(a[0],a[1]), arg:a=>Math.atan2(a[1],a[0]),
+  conj:a=>[a[0],-a[1]], sc:(a,k)=>[a[0]*k,a[1]*k], polar:(m,p)=>[m*Math.cos(p),m*Math.sin(p)]
+};
+function solveComplex(A,b){ // Gaussian elimination, partial pivoting
+  const n=b.length; A=A.map(r=>r.map(x=>x.slice())); b=b.map(x=>x.slice());
+  for(let i=0;i<n;i++){
+    let p=i; for(let r=i+1;r<n;r++) if(Cx.abs(A[r][i])>Cx.abs(A[p][i])) p=r;
+    [A[i],A[p]]=[A[p],A[i]]; [b[i],b[p]]=[b[p],b[i]];
+    const piv=A[i][i];
+    for(let r=i+1;r<n;r++){
+      const f=Cx.div(A[r][i],piv);
+      for(let c=i;c<n;c++) A[r][c]=Cx.sub(A[r][c],Cx.mul(f,A[i][c]));
+      b[r]=Cx.sub(b[r],Cx.mul(f,b[i]));
+    }
+  }
+  const x=new Array(n);
+  for(let i=n-1;i>=0;i--){
+    let s=b[i]; for(let c=i+1;c<n;c++) s=Cx.sub(s,Cx.mul(A[i][c],x[c]));
+    x[i]=Cx.div(s,A[i][i]);
+  }
+  return x;
+}
+
+/* ---------- constants (arbitrary units: never shown to the player) ---------- */
+const PHYS = {
+  R:1, XL:1,                 // each winding: resistance and reactance (equal -> lags ~45 deg)
+  XC_FACTORY:2,              // "just right" capacitor: reactance = 2 x winding reactance
+  I_NOM:Math.SQRT1_2,        // current in a lone winding across the source (normaliser)
+  W_S:2*Math.PI*0.6,         // slowed-down supply (rad/s of simulated time)
+  TAU:2/(2*Math.PI*0.6),     // rotor electrical time constant (w_s*tau = 2)
+  J:0.3, C_DRAG:0.006, B_FRIC:0.004
+};
+const TERMS=['S+','S-','M1','M2','A1','A2','C1','C2'];
+const FACTORY_WIRES=[['S+','M1'],['M2','S-'],['S+','C1'],['C2','A1'],['A2','S-']];
+
+/* ---------- circuit: nets via union-find, nodal analysis in phasors ---------- */
+function solveCircuit(wires,cap,capFault){
+  const idx={}; TERMS.forEach((t,i)=>idx[t]=i);
+  const par=TERMS.map((_,i)=>i);
+  const find=x=>par[x]===x?x:(par[x]=find(par[x]));
+  wires.forEach(([a,b])=>{ if(idx[a]!==undefined&&idx[b]!==undefined) par[find(idx[a])]=find(idx[b]); });
+  const net=t=>find(idx[t]);
+  const out={short:false,Im:[0,0],Ia:[0,0],Ic:[0,0],capOpen:false,net,connected:{}};
+  TERMS.forEach(t=>{ out.connected[t]=wires.some(w=>w[0]===t||w[1]===t); });
+  if(net('S+')===net('S-')){ out.short=true; return out; }
+  let xc=PHYS.XC_FACTORY/Math.max(cap,1e-3);
+  if(capFault==='weak') xc=PHYS.XC_FACTORY/(Math.max(cap,1e-3)*0.2);
+  const elems=[
+    {a:'M1',b:'M2',Z:[PHYS.R,PHYS.XL],k:'m'},
+    {a:'A1',b:'A2',Z:[PHYS.R,PHYS.XL],k:'a'}
+  ];
+  if(capFault==='open'){ out.capOpen=true; } else elems.push({a:'C1',b:'C2',Z:[0,-xc],k:'c'});
+  const gnd=net('S-'), live=net('S+');
+  const nets=[...new Set(TERMS.map(net))].filter(n=>n!==gnd&&n!==live);
+  const ni={}; nets.forEach((n,i)=>ni[n]=i);
+  const N=nets.length;
+  const Y=Array.from({length:N},()=>Array.from({length:N},()=>[0,0]));
+  const rhs=Array.from({length:N},()=>[0,0]);
+  for(let i=0;i<N;i++) Y[i][i]=[1e-9,0];
+  const V=[1,0];
+  elems.forEach(e=>{
+    const y=Cx.div([1,0],e.Z), a=net(e.a), b=net(e.b); if(a===b) return;
+    const stamp=(p,q,val)=>{ if(ni[p]!==undefined&&ni[q]!==undefined) Y[ni[p]][ni[q]]=Cx.add(Y[ni[p]][ni[q]],val); };
+    stamp(a,a,y); stamp(b,b,y); stamp(a,b,Cx.sc(y,-1)); stamp(b,a,Cx.sc(y,-1));
+    // known neighbours -> RHS
+    [[a,b],[b,a]].forEach(([p,q])=>{ if(ni[p]!==undefined){ if(q===live) rhs[ni[p]]=Cx.add(rhs[ni[p]],Cx.mul(y,V)); } });
+  });
+  const sol=N?solveComplex(Y,rhs):[];
+  const volt=n=>n===live?V:(n===gnd?[0,0]:sol[ni[n]]);
+  elems.forEach(e=>{
+    const I=Cx.div(Cx.sub(volt(net(e.a)),volt(net(e.b))),e.Z);
+    if(e.k==='m') out.Im=I; if(e.k==='a') out.Ia=I; if(e.k==='c') out.Ic=I;
+  });
+  out.Im=Cx.sc(out.Im,1/PHYS.I_NOM); out.Ia=Cx.sc(out.Ia,1/PHYS.I_NOM); // normalise: lone winding = 1
+  return out;
+}
+
+/* ---------- stator geometry (math coords, y up) ---------- */
+const TEETH={ T:{r:[0,1]}, R:{r:[1,0]}, B:{r:[0,-1]}, L:{r:[-1,0]} };
+const FACTORY_O_BY_TOOTH={T:1,B:-1,L:1,R:-1};   // +1 = North pole faces rotor when current is positive
+const COILS=['M1','M2','A1','A2'];
+const windingOf=c=>c[0];            // 'M' or 'A'
+
+/* o>0: field inside tooth points toward the rotor (North face). Contribution to the bore field = o * (-r_hat). */
+function windingVectors(layout,orient){
+  const D={M:[0,0],A:[0,0]};
+  for(const t in TEETH){ const c=layout[t]; if(!c) continue;
+    const o=orient[c]; const r=TEETH[t].r, w=windingOf(c);
+    D[w][0]+=o*(-r[0])/2; D[w][1]+=o*(-r[1])/2;
+  }
+  return D;
+}
+
+/* complex field phasors and rotating-component analysis */
+function fieldAnalysis(Im,Ia,D){
+  const Px=Cx.add(Cx.sc(Im,D.M[0]),Cx.sc(Ia,D.A[0]));
+  const Py=Cx.add(Cx.sc(Im,D.M[1]),Cx.sc(Ia,D.A[1]));
+  const jPy=[-Py[1],Py[0]];
+  const fwd=Cx.sc(Cx.add(Px,jPy),0.5), bwd=Cx.sc(Cx.sub(Px,jPy),0.5);   // F = fwd e^{jwt} + conj-part e^{-jwt}
+  const Af=Cx.abs(fwd), Ab=Cx.abs(bwd);
+  const major=Math.max(Af,Ab), minor=Math.min(Af,Ab);
+  return {Px,Py,fwd,bwd,Af,Ab,major,minor,ratio:major>1e-6?minor/major:1,
+          dir:major<1e-3?'none':(Af>=Ab?'ccw':'cw')};
+}
+const imPart=(z,wt)=>z[0]*Math.sin(wt)+z[1]*Math.cos(wt);   // Im( z e^{j wt} )
+function fieldAt(an,wt){ return [imPart(an.Px,wt),imPart(an.Py,wt)]; }
+function coilCurrents(cfg,wt){ return {M:imPart(cfg.Im,wt),A:imPart(cfg.Ia,wt)}; }
+
+/* ---------- a full configuration -> everything the game needs ---------- */
+function evaluate(S,mode){
+  // mode: which parts are the player's own; the rest come from the factory
+  const layout=mode.layout?S.layout:S.factoryLayout;
+  const orient={};
+  for(const t in TEETH){ const c=layout[t]; if(c) orient[c]=mode.orient?S.orient[c]:FACTORY_O_BY_TOOTH[t]; }
+  const wires=mode.wires?S.wires:FACTORY_WIRES;
+  const cap=mode.cap?S.cap:1.0;
+  const ckt=solveCircuit(wires,cap,mode.fault||'ok');
+  const Im=Cx.sc(ckt.Im,mode.muteMain?0:1), Ia=Cx.sc(ckt.Ia,mode.muteAux?0:1);
+  const D=windingVectors(layout,orient);
+  const an=fieldAnalysis(Im,Ia,D);
+  const phase=(Cx.abs(Im)>0.05&&Cx.abs(Ia)>0.05)?Cx.arg(Cx.div(Ia,Im))*180/Math.PI:null; // + : aux leads main
+  return {layout,orient,wires,cap,ckt,Im,Ia,D,an,phase,
+          magM:Cx.abs(Im),magA:Cx.abs(Ia),short:ckt.short};
+}
+
+/* ---------- rotor dynamics (squirrel-cage induction motor, stationary frame) ---------- */
+class Motor{
+  constructor(){ this.reset(); }
+  reset(){ this.psi=[0,0]; this.w=0; this.th=0; this.t=0; this.torque=0; }
+  push(dw){ this.w+=dw; }
+  _deriv(psi,w,F,extra){
+    const dpsi=Cx.add(Cx.sc(Cx.sub(F,psi),1/PHYS.TAU),[-w*psi[1],w*psi[0]]);
+    const T=psi[0]*F[1]-psi[1]*F[0];
+    const dw=(T-PHYS.C_DRAG*w*Math.abs(w)-PHYS.B_FRIC*w)/PHYS.J;
+    return {dpsi,dw,T};
+  }
+  step(dt,Ffun){
+    const F0=Ffun(this.t), F1=Ffun(this.t+dt);
+    const a=this._deriv(this.psi,this.w,F0);
+    const p2=Cx.add(this.psi,Cx.sc(a.dpsi,dt)), w2=this.w+a.dw*dt;
+    const b=this._deriv(p2,w2,F1);
+    this.psi=Cx.add(this.psi,Cx.sc(Cx.add(a.dpsi,b.dpsi),dt/2));
+    this.w+=(a.dw+b.dw)*dt/2; this.th+=this.w*dt; this.t+=dt; this.torque=a.T;
+  }
+}
+if(typeof module!=='undefined'&&module.exports) module.exports={Cx,PHYS,solveCircuit,windingVectors,fieldAnalysis,evaluate,Motor,fieldAt,imPart,
+  TEETH,FACTORY_O_BY_TOOTH,FACTORY_WIRES,COILS,TERMS};
+
+/* ===================== GAME UI ===================== */
+const COL={bg:'#0a1224',card:'#101c36',main:'#f59a2b',aux:'#1a8cff',ring:'#3cc8f0',txt:'#dbe6ff',mut:'#9fb3d9',good:'#7CFC9A',bad:'#ff8a80',N:'#e5484d',S:'#2bbf9b'};
+const SVGNS='http://www.w3.org/2000/svg';
+const SVGTAGS=new Set(['svg','g','path','circle','rect','line','polyline','polygon','text','defs','marker','ellipse','tspan']);
+function el(tag,attrs,...kids){
+  const e=SVGTAGS.has(tag)?document.createElementNS(SVGNS,tag):document.createElement(tag);
+  for(const k in (attrs||{})){ const v=attrs[k]; if(v==null) continue;
+    if(k==='class') e.setAttribute('class',v); else if(k==='html') e.innerHTML=v;
+    else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v); }
+  kids.flat().forEach(c=>{ if(c==null||c===false) return; e.appendChild(typeof c==='string'?document.createTextNode(c):c); });
+  return e;
+}
+const WNAME={M:'Main',A:'Auxiliary'}, WCOL={M:COL.main,A:COL.aux};
+const OPP={T:'B',B:'T',L:'R',R:'L'};
+const TOOTH_NAME={T:'top',B:'bottom',L:'left',R:'right'};
+const CX=280,CY=280,RR=250,ROTOR_R=80;
+const sc=(x,y,d)=>[CX+x*d,CY-y*d];            // math -> screen
+const deg=r=>r*180/Math.PI;
+
+/* ---------- Stator view (SVG) ---------- */
+function StatorView(onSlotClick){
+  const svg=el('svg',{viewBox:'0 0 560 560',class:'stator-svg'});
+  const defs=el('defs',{},el('marker',{id:'baf-ah',markerUnits:'userSpaceOnUse',markerWidth:22,markerHeight:22,refX:17,refY:11,orient:'auto'},el('path',{d:'M0,0 L22,11 L0,22 z',fill:'#fff'})));
+  svg.append(defs);
+  svg.append(el('circle',{cx:CX,cy:CY,r:RR,fill:'#15233f',stroke:COL.ring,'stroke-width':8}));
+  svg.append(el('circle',{cx:CX,cy:CY,r:RR*0.86,fill:'#1b2c52'}));
+  const teethG=el('g'), guideG=el('g'), coilsG=el('g'), symG=el('g'), badgeG=el('g'), slotsG=el('g');
+  svg.append(teethG,guideG,coilsG);
+  const T={};
+  for(const k in TEETH){
+    const r=TEETH[k].r, rot=(k==='L'||k==='R')?90:0;
+    const [x0,y0]=sc(r[0],r[1],160); const t_=[-r[1],r[0]];           // ccw tangential (math)
+    // iron tooth
+    const [ax,ay]=sc(r[0],r[1],98), [bx,by]=sc(r[0],r[1],215);
+    teethG.append(el('line',{x1:ax,y1:ay,x2:bx,y2:by,stroke:'#3a4d7a','stroke-width':44,'stroke-linecap':'butt'}));
+    // coil
+    const cg=el('g',{transform:`translate(${x0},${y0}) rotate(${rot})`});
+    const body=el('rect',{x:-48,y:-37,width:96,height:74,rx:10,fill:'#0f1b33','stroke-width':5});
+    const bars=[]; for(let i=0;i<6;i++){ const b=el('line',{x1:-38,x2:38,y1:-27+i*10.8,y2:-27+i*10.8,'stroke-width':4.5,'stroke-linecap':'round'}); bars.push(b); }
+    cg.append(body,...bars); coilsG.append(cg);
+    // empty slot marker
+    const slot=el('g',{class:'slot',transform:`translate(${x0},${y0}) rotate(${rot})`,onclick:()=>onSlotClick&&onSlotClick(k)});
+    slot.append(el('rect',{x:-52,y:-41,width:104,height:82,rx:12,fill:'rgba(60,200,240,0.06)',stroke:COL.ring,'stroke-dasharray':'7 6','stroke-width':2.5}),
+                el('text',{x:0,y:6,'text-anchor':'middle',fill:COL.mut,'font-size':16},'drop coil'));
+    slotsG.append(slot);
+    // symbols on the two tangential sides (screen positions)
+    const mk=()=>{ const g=el('g'); const c=el('circle',{r:13,fill:'#0f1b33',stroke:'#fff','stroke-width':3}); const d=el('circle',{r:4.8,fill:'#fff'});
+      const x=el('path',{d:'M-7,-7 L7,7 M-7,7 L7,-7',stroke:'#fff','stroke-width':3.6,'stroke-linecap':'round'}); g.append(c,d,x); g._d=d; g._x=x; g._c=c; return g; };
+    const sCW=mk(), sCCW=mk();
+    const tsx=t_[0], tsy=-t_[1];                                       // screen-space ccw tangent
+    sCCW._p=[x0+tsx*50,y0+tsy*50]; sCW._p=[x0-tsx*50,y0-tsy*50];
+    symG.append(sCW,sCCW);
+    // pole badge at the rotor face
+    const [px,py]=sc(r[0],r[1],118);
+    const badge=el('g',{transform:`translate(${px},${py})`},el('circle',{r:15,fill:COL.N,stroke:'#fff','stroke-width':2.5}),el('text',{y:6,'text-anchor':'middle',fill:'#fff','font-size':19,'font-weight':700},'N'));
+    badgeG.append(badge);
+    T[k]={cg,body,bars,slot,sCW,sCCW,badge,center:[x0,y0]};
+  }
+  svg.append(slotsG,symG,badgeG);
+  // chord guides
+  const chords={M:el('line',{stroke:COL.main,'stroke-width':3,'stroke-dasharray':'9 7'}),A:el('line',{stroke:COL.aux,'stroke-width':3,'stroke-dasharray':'9 7'})};
+  guideG.append(chords.M,chords.A);
+  // field trail, twins, arrow
+  const trail=el('polyline',{fill:'none',stroke:COL.ring,'stroke-width':3,'stroke-opacity':.55,'stroke-linejoin':'round'});
+  const twinF=el('line',{stroke:'#7CFC9A','stroke-width':5,'stroke-opacity':.85,'marker-end':'url(#baf-ah)'});
+  const twinB=el('line',{stroke:'#ff8a80','stroke-width':5,'stroke-opacity':.85,'marker-end':'url(#baf-ah)'});
+  // rotor
+  const rotor=el('g',{transform:`translate(${CX},${CY})`});
+  const rotInner=el('g');
+  rotInner.append(el('circle',{r:ROTOR_R,fill:'#8ea0c8',stroke:'#c5d0ea','stroke-width':4}));
+  const bars=[]; for(let i=0;i<12;i++){ const a=i*Math.PI/6; const b=el('circle',{cx:Math.cos(a)*60,cy:Math.sin(a)*60,r:6.5,fill:'#15233f'}); bars.push(b); rotInner.append(b); }
+  rotInner.append(el('circle',{r:16,fill:'#0f1b33'}),el('circle',{cx:44,cy:0,r:6,fill:COL.main}));
+  rotor.append(rotInner);
+  const arrow=el('line',{x1:CX,y1:CY,stroke:'#fff','stroke-width':8,'stroke-linecap':'round','marker-end':'url(#baf-ah)'});
+  svg.append(trail,rotor,twinF,twinB,arrow);
+  const poly=[];
+  const api={svg,T,trail:poly,
+    update(o){
+      // o: cfg, t, step, showPoles, animAC, guide, twins, theta, B, cur, hideField, selected
+      const cfg=o.cfg, wt=PHYS.W_S*o.t;
+      const cur=o.live?coilCurrents(cfg,wt):{M:0,A:0};
+      for(const k in TEETH){
+        const c=cfg.layout[k], t=T[k];
+        const placed=!!c;
+        t.cg.style.display=placed?'':'none';
+        t.slot.style.display=(o.step===1&&!placed)?'':'none';
+        t.slot.classList.toggle('sel',o.step===1&&!!o.selected&&!placed);
+        let sCW=0,sCCW=0,op=.0;
+        if(placed){
+          const w=windingOf(c), col=WCOL[w], i=cur[w], m=Math.min(1,Math.abs(i));
+          const act=o.live?(0.3+0.7*Math.pow(m,.8)):0.85;
+          t.body.setAttribute('stroke',col); t.bars.forEach(b=>b.setAttribute('stroke',col));
+          t.cg.setAttribute('opacity',act.toFixed(2));
+          const showSym=o.step>=2;
+          const s=(o.step===2&&!o.animAC)?1:(m<0.06?0:Math.sign(i));
+          const orient=cfg.orient[c];
+          // o>0 (N face at positive current): dot on cw side. flipping current swaps them
+          const dotOnCW=(orient*s)>0;
+          if(showSym&&s!==0){ sCW=dotOnCW?1:-1; sCCW=-sCW; }
+          op=(o.step===2&&!o.animAC)?1:Math.max(.35,Math.min(1,m*1.2));
+          t.badgeN=orient*s;
+          const showB=o.showPoles&&s!==0&&showSym;
+          t.badge.style.display=showB?'':'none';
+          if(showB){ const isN=(orient*s)>0; t.badge.firstChild.setAttribute('fill',isN?COL.N:COL.S); t.badge.lastChild.textContent=isN?'N':'S'; }
+        } else t.badge.style.display='none';
+        [[t.sCW,sCW],[t.sCCW,sCCW]].forEach(([g,v])=>{
+          g.style.display=v?'':'none';
+          if(v){ g._d.style.display=v>0?'':'none'; g._x.style.display=v<0?'':'none';
+            const scl=0.8+0.35*op; g.setAttribute('transform',`translate(${g._p[0]},${g._p[1]}) scale(${scl.toFixed(2)})`); g.setAttribute('opacity',op.toFixed(2)); }
+        });
+      }
+      // guide chords
+      ['M','A'].forEach(w=>{
+        const ts=Object.keys(TEETH).filter(k=>cfg.layout[k]&&windingOf(cfg.layout[k])===w);
+        const show=o.guide&&o.step===1&&ts.length===2;
+        chords[w].style.display=show?'':'none';
+        if(show){ const a=T[ts[0]].center,b=T[ts[1]].center; chords[w].setAttribute('x1',a[0]);chords[w].setAttribute('y1',a[1]);chords[w].setAttribute('x2',b[0]);chords[w].setAttribute('y2',b[1]); }
+      });
+      // field arrow / trail
+      const B=o.B;
+      const mag=B?Math.hypot(B[0],B[1]):0;
+      if(B&&mag>0.03&&!o.hideField){
+        const L=150*Math.min(1.5,mag), ux=B[0]/mag, uy=-B[1]/mag;
+        arrow.setAttribute('x2',CX+ux*L); arrow.setAttribute('y2',CY+uy*L); arrow.style.display='';
+        poly.push([CX+B[0]*150,CY-B[1]*150]); if(poly.length>70) poly.shift();
+        trail.setAttribute('points',poly.map(p=>p.join(',')).join(' ')); trail.style.display=o.trail===false?'none':'';
+      } else { arrow.style.display='none'; if(poly.length) poly.shift(); trail.setAttribute('points',poly.map(p=>p.join(',')).join(' ')); }
+      // twin fields: F = Af e^{j(arg(fwd)-pi/2+wt)} + Ab e^{j(pi/2-arg(bwd)-wt)}
+      const tw=o.twins&&o.live&&cfg.an.major>0.05;
+      twinF.style.display=twinB.style.display=tw?'':'none';
+      if(tw){
+        const angF=Cx.arg(cfg.an.fwd)-Math.PI/2+wt, angB=Math.PI/2-Cx.arg(cfg.an.bwd)-wt;
+        const LF=cfg.an.Af*150, LB=cfg.an.Ab*150;
+        twinF.setAttribute('x1',CX);twinF.setAttribute('y1',CY);twinF.setAttribute('x2',CX+Math.cos(angF)*LF);twinF.setAttribute('y2',CY-Math.sin(angF)*LF);
+        twinB.setAttribute('x1',CX);twinB.setAttribute('y1',CY);twinB.setAttribute('x2',CX+Math.cos(angB)*LB);twinB.setAttribute('y2',CY-Math.sin(angB)*LB);
+      }
+      // rotor
+      rotInner.setAttribute('transform',`rotate(${-deg(o.theta||0)})`);
+      svg.classList.toggle('dim',!!o.dim);
+    }
+  };
+  return api;
+}
+
+/* ---------- Parts illustration (step 1) ---------- */
+const PARTS=[
+ {id:'source',name:'AC source',desc:'The wall socket. Its voltage pushes current one way, then the other, again and again (that is what "alternating" means).',cue:'It is the round symbol with a wave inside. Everything else in the fan gets its energy from it.'},
+ {id:'stator',name:'Stator',desc:'The fixed iron frame with four teeth. The coils are wound on its teeth, so it is the part that makes the magnetic field. It never moves.',cue:'It is the big fixed ring (iron) that holds the coils. "Stat-" like stationary.'},
+ {id:'rotor',name:'Rotor',desc:'The turning part in the middle. A cage of metal bars - no magnets, no wires to it. The fan blades are bolted to it.',cue:'It is the disc in the very centre, the only part that turns.'},
+ {id:'main',name:'Main winding',desc:'The first pair of coils. It is connected straight across the AC source and does the heavy lifting once the fan is running.',cue:'It is the pair of coils that gets current straight from the source, no capacitor in its way.'},
+ {id:'aux',name:'Auxiliary winding',desc:'The second pair of coils, placed at right angles to the main winding and fed through the capacitor. It creates the second "push" that makes the field rotate.',cue:'It is the pair of coils at right angles to the main winding, the one that sits behind the capacitor.'},
+ {id:'cap',name:'Capacitor',desc:'Two metal plates separated by an insulator. It delays the current in the winding it is connected to, so that winding peaks a quarter cycle later than the other one.',cue:'It looks like two parallel plates. It is the part that shifts the timing of one current.'}
+];
+function PartsView(onPick){
+  const svg=el('svg',{viewBox:'0 0 560 420',class:'parts-svg'});
+  const g={};
+  const mkg=(id)=>{ g[id]=el('g',{class:'part','data-part':id,onclick:()=>onPick&&onPick(id)}); return g[id]; };
+  // stator
+  const gs=mkg('stator'), gr=mkg('rotor'), gm=mkg('main'), ga=mkg('aux'), gsrc=mkg('source'), gc=mkg('cap');
+  const cx=360,cy=210,R=185;
+  gs.append(el('circle',{cx,cy,r:R,fill:'#15233f',stroke:COL.ring,'stroke-width':8}),el('circle',{cx,cy,r:R*.86,fill:'#1b2c52'}));
+  [[0,-1],[0,1],[-1,0],[1,0]].forEach(([x,y])=>gs.append(el('line',{x1:cx+x*70,y1:cy+y*70,x2:cx+x*158,y2:cy+y*158,stroke:'#3a4d7a','stroke-width':34})));
+  const coil=(x,y,rot,col)=>{ const c=el('g',{transform:`translate(${cx+x*118},${cy+y*118}) rotate(${rot})`}); c.append(el('rect',{x:-36,y:-28,width:72,height:56,rx:8,fill:'#0f1b33',stroke:col,'stroke-width':4})); for(let i=0;i<5;i++) c.append(el('line',{x1:-28,x2:28,y1:-18+i*9,y2:-18+i*9,stroke:col,'stroke-width':3.5,'stroke-linecap':'round'})); return c; };
+  gm.append(coil(0,-1,0,COL.main),coil(0,1,0,COL.main));
+  ga.append(coil(-1,0,90,COL.aux),coil(1,0,90,COL.aux));
+  gr.append(el('circle',{cx,cy,r:58,fill:'#8ea0c8',stroke:'#c5d0ea','stroke-width':4}));
+  for(let i=0;i<12;i++){ const a=i*Math.PI/6; gr.append(el('circle',{cx:cx+Math.cos(a)*43,cy:cy+Math.sin(a)*43,r:5,fill:'#15233f'})); }
+  gr.append(el('circle',{cx,cy,r:12,fill:'#0f1b33'}));
+  // source
+  gsrc.append(el('circle',{cx:70,cy:100,r:34,fill:COL.bg,stroke:COL.mut,'stroke-width':3}),el('path',{d:'M52,100 q9,-18 18,0 t18,0',fill:'none',stroke:COL.mut,'stroke-width':3}),
+              el('line',{x1:70,y1:66,x2:70,y2:34,stroke:COL.mut,'stroke-width':3}),el('line',{x1:70,y1:134,x2:70,y2:166,stroke:COL.mut,'stroke-width':3}),
+              el('line',{x1:70,y1:34,x2:150,y2:34,stroke:COL.mut,'stroke-width':3}),el('line',{x1:70,y1:166,x2:150,y2:166,stroke:COL.mut,'stroke-width':3}));
+  // capacitor
+  gc.append(el('line',{x1:30,y1:310,x2:96,y2:310,stroke:COL.mut,'stroke-width':3}),el('line',{x1:96,y1:280,x2:96,y2:340,stroke:'#fff','stroke-width':5}),
+            el('line',{x1:116,y1:280,x2:116,y2:340,stroke:'#fff','stroke-width':5}),el('line',{x1:116,y1:310,x2:182,y2:310,stroke:COL.mut,'stroke-width':3}));
+  const deco=el('g',{class:'deco'},el('path',{d:'M150,34 H195 M150,166 H195',stroke:COL.mut,'stroke-width':2,'stroke-dasharray':'4 5',fill:'none'}),
+                el('path',{d:'M182,310 H215',stroke:COL.mut,'stroke-width':2,'stroke-dasharray':'4 5',fill:'none'}));
+  svg.append(deco,gs,gm,ga,gr,gsrc,gc);
+  return {svg,set(hl,seen){ for(const id in g){ g[id].classList.toggle('hl',hl===id); g[id].classList.toggle('dim',!!hl&&hl!==id); g[id].classList.toggle('seen',!!seen&&seen.has(id)); } }};
+}
+
+/* ---------- Circuit view (SVG, editable) ---------- */
+const TPOS={'S+':[90,140],'S-':[90,290],M1:[250,70],M2:[430,70],A1:[250,190],A2:[430,190],C1:[250,310],C2:[430,310]};
+const TLABEL={'S+':'L','S-':'N',M1:'1',M2:'2',A1:'1',A2:'2',C1:'',C2:''};
+const WIRE_COLORS=['#7fd1ff','#ffd27f','#b4f0a0','#f2a6ff','#ff9d9d','#a6b5ff','#ffe58a'];
+function CircuitView(S,onChange){
+  const svg=el('svg',{viewBox:'0 0 540 380',class:'circuit-svg'});
+  const wiresG=el('g'), compG=el('g'), termG=el('g');
+  svg.append(wiresG,compG,termG);
+  // components
+  const coilPath=(x0,x1,y,n)=>{ const w=(x1-x0)/n; let d=`M${x0},${y} `; for(let i=0;i<n;i++) d+=`a${w/2},${w/2} 0 0 1 ${w},0 `; return d; };
+  const comp=(label,col,y)=>{ const g=el('g'); g.append(el('path',{d:coilPath(285,395,y,5),fill:'none',stroke:col,'stroke-width':4.5}),
+    el('line',{x1:250,y1:y,x2:285,y2:y,stroke:col,'stroke-width':3}),el('line',{x1:395,y1:y,x2:430,y2:y,stroke:col,'stroke-width':3}),
+    el('text',{x:340,y:y-30,'text-anchor':'middle',fill:col,'font-size':18,'font-weight':700},label)); return g; };
+  const gM=comp('Main winding',COL.main,70), gA=comp('Auxiliary winding',COL.aux,190);
+  const arrM=el('text',{x:340,y:y_(70)+28,'text-anchor':'middle',fill:'#fff','font-size':20}), arrA=el('text',{x:340,y:y_(190)+28,'text-anchor':'middle',fill:'#fff','font-size':20});
+  function y_(v){return v;}
+  const gC=el('g'); gC.append(el('line',{x1:250,y1:310,x2:325,y2:310,stroke:'#fff','stroke-width':3}),el('line',{x1:325,y1:278,x2:325,y2:342,stroke:'#fff','stroke-width':6}),
+    el('line',{x1:355,y1:278,x2:355,y2:342,stroke:'#fff','stroke-width':6}),el('line',{x1:355,y1:310,x2:430,y2:310,stroke:'#fff','stroke-width':3}),
+    el('text',{x:340,y:262,'text-anchor':'middle',fill:'#fff','font-size':18,'font-weight':700},'Capacitor'));
+  const gS=el('g'); gS.append(el('circle',{cx:90,cy:215,r:34,fill:COL.bg,stroke:COL.mut,'stroke-width':3}),el('path',{d:'M72,215 q9,-18 18,0 t18,0',fill:'none',stroke:COL.mut,'stroke-width':3}),
+    el('line',{x1:90,y1:181,x2:90,y2:140,stroke:COL.mut,'stroke-width':3}),el('line',{x1:90,y1:249,x2:90,y2:290,stroke:COL.mut,'stroke-width':3}),
+    el('text',{x:90,y:335,'text-anchor':'middle',fill:COL.mut,'font-size':16,'font-weight':700},'AC source'));
+  const capLbl=el('text',{x:340,y:362,'text-anchor':'middle',fill:COL.bad,'font-size':15,'font-weight':700});
+  compG.append(gM,gA,gC,gS,arrM,arrA,capLbl);
+  const hint=(x,y,t)=>el('text',{x,y,fill:COL.mut,'font-size':13},t);
+  const T={}; let sel=null;
+  for(const k of TERMS){ const [x,y]=TPOS[k];
+    const g=el('g',{class:'term',onclick:()=>click(k)});
+    g.append(el('circle',{cx:x,cy:y,r:17,fill:'transparent'}),el('circle',{class:'tdot',cx:x,cy:y,r:8,fill:COL.bg,stroke:'#fff','stroke-width':3}));
+    if(TLABEL[k]) g.append(el('text',{x:x+(k==='S+'||k==='S-'?-18:0),y:y+(k[0]==='S'?5:-14),'text-anchor':k[0]==='S'?'end':'middle',fill:'#fff','font-size':15,'font-weight':700},TLABEL[k]));
+    termG.append(g); T[k]=g;
+  }
+  function click(k){
+    if(sel===null){ sel=k; }
+    else if(sel===k){ sel=null; }
+    else { const dup=S.wires.some(w=>(w[0]===sel&&w[1]===k)||(w[0]===k&&w[1]===sel));
+      if(!dup){ S.wires.push([sel,k]); onChange&&onChange('wire'); } sel=null; }
+    draw(true);
+  }
+  function wirePath(a,b,i){
+    const [ax,ay]=TPOS[a],[bx,by]=TPOS[b]; const off=((i%5)-2)*9;
+    let mx=(ax+bx)/2+off;
+    if(ax===bx) mx=ax+(ax<200?-45:(ax<340?-45:45))-off;
+    if(ay===by&&ax!==bx) return `M${ax},${ay} L${bx},${by}`;
+    if(ax===bx) return `M${ax},${ay} L${mx},${ay} L${mx},${by} L${bx},${by}`;
+    return `M${ax},${ay} L${mx},${ay} L${mx},${by} L${bx},${by}`;
+  }
+  function draw(){
+    wiresG.innerHTML='';
+    S.wires.forEach((w,i)=>{
+      const d=wirePath(w[0],w[1],i), col=WIRE_COLORS[i%WIRE_COLORS.length];
+      const g=el('g',{class:'wire'}); g.append(el('path',{d,fill:'none',stroke:'transparent','stroke-width':16,onclick:()=>{ S.wires.splice(i,1); onChange&&onChange('wire'); draw(); }}),
+        el('path',{d,fill:'none',stroke:col,'stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round',style:'pointer-events:none'}));
+      wiresG.append(g);
+    });
+    for(const k of TERMS){ const used=S.wires.some(w=>w[0]===k||w[1]===k);
+      T[k].querySelector('.tdot').setAttribute('fill',k===sel?COL.ring:(used?'#fff':COL.bg)); T[k].querySelector('.tdot').setAttribute('r',k===sel?10:8); }
+  }
+  const api={svg,draw,
+    update(cfg,t,live){
+      const wt=PHYS.W_S*t; const i=live?coilCurrents(cfg,wt):{M:0,A:0};
+      const f=(txt,v)=>{ const m=Math.abs(v); txt.textContent=(live&&m>0.06)?(v>0?'▶':'◀'):''; txt.setAttribute('opacity',Math.min(1,0.3+m)); txt.setAttribute('font-size',14+10*Math.min(1,m)); };
+      f(arrM,i.M); f(arrA,i.A);
+      capLbl.textContent=cfg.ckt.capOpen?'capacitor failed (open)':''; 
+      svg.classList.toggle('shorted',!!cfg.short);
+    }};
+  draw();
+  return api;
+}
+
+/* ---------- Instruments: scope + phasors + quality bars ---------- */
+function Instruments(){
+  const wrap=el('div',{class:'instr'});
+  const scope=el('canvas',{width:420,height:170,class:'scope'}), ph=el('canvas',{width:170,height:170,class:'phasor'});
+  const cap=el('div',{class:'instr-cap'});
+  const bars=el('div',{class:'qbars'},
+    el('div',{class:'qrow'},el('span',{},'Field shape'),el('div',{class:'qbar'},el('i',{id:'q-round'})),el('span',{class:'qend'},'line → circle')),
+    el('div',{class:'qrow'},el('span',{},'Field strength'),el('div',{class:'qbar'},el('i',{id:'q-str'})),el('span',{class:'qend'},'weak → strong')));
+  wrap.append(el('div',{class:'instr-row'},scope,ph),cap,bars);
+  const sc2=scope.getContext('2d'), pc=ph.getContext('2d');
+  return {el:wrap,
+    update(cfg,t,live){
+      const W=scope.width,H=scope.height,wt=PHYS.W_S*t;
+      sc2.clearRect(0,0,W,H); sc2.fillStyle='#0c1730'; sc2.fillRect(0,0,W,H);
+      sc2.strokeStyle='#33466f'; sc2.lineWidth=1; sc2.beginPath(); sc2.moveTo(0,H/2); sc2.lineTo(W,H/2); sc2.stroke();
+      for(let k=0;k<=4;k++){ sc2.setLineDash([3,5]); sc2.beginPath(); sc2.moveTo(10+k*(W-20)/4,8); sc2.lineTo(10+k*(W-20)/4,H-8); sc2.stroke(); } sc2.setLineDash([]);
+      const draw=(I,col)=>{ sc2.strokeStyle=col; sc2.lineWidth=3; sc2.beginPath();
+        for(let x=0;x<=W-20;x++){ const ph_=(x/(W-20))*4*Math.PI; const v=imPart(I,ph_); const y=H/2-v*(H/2-18); x?sc2.lineTo(10+x,y):sc2.moveTo(10+x,y);} sc2.stroke(); };
+      if(cfg.magM>0.02) draw(cfg.Im,COL.main); if(cfg.magA>0.02) draw(cfg.Ia,COL.aux);
+      const cph=((wt%(4*Math.PI))+4*Math.PI)%(4*Math.PI); const cxp=10+(cph/(4*Math.PI))*(W-20);
+      if(live){ sc2.strokeStyle='#fff'; sc2.lineWidth=2; sc2.beginPath(); sc2.moveTo(cxp,6); sc2.lineTo(cxp,H-6); sc2.stroke();
+        [[cfg.Im,COL.main,cfg.magM],[cfg.Ia,COL.aux,cfg.magA]].forEach(([I,c,m])=>{ if(m<0.02) return; sc2.fillStyle=c; sc2.beginPath(); sc2.arc(cxp,H/2-imPart(I,cph)*(H/2-18),6,0,7); sc2.fill(); }); }
+      sc2.fillStyle=COL.mut; sc2.font='12px sans-serif'; sc2.fillText('current in each winding over time',10,H-6);
+      // phasors
+      const w=ph.width; pc.clearRect(0,0,w,w); pc.fillStyle='#0c1730'; pc.fillRect(0,0,w,w);
+      pc.strokeStyle='#33466f'; pc.lineWidth=1.5; pc.beginPath(); pc.arc(w/2,w/2,66,0,7); pc.stroke(); pc.beginPath(); pc.moveTo(w/2,12); pc.lineTo(w/2,w-12); pc.moveTo(12,w/2); pc.lineTo(w-12,w/2); pc.stroke();
+      [[cfg.Im,COL.main,cfg.magM],[cfg.Ia,COL.aux,cfg.magA]].forEach(([I,c,m])=>{ if(m<0.02) return;
+        const a=(live?wt:0)+Cx.arg(I); const L=Math.min(1.2,m)*66; const x=w/2+Math.cos(a)*L, y=w/2-Math.sin(a)*L;
+        pc.strokeStyle=c; pc.fillStyle=c; pc.lineWidth=4; pc.beginPath(); pc.moveTo(w/2,w/2); pc.lineTo(x,y); pc.stroke(); pc.beginPath(); pc.arc(x,y,6,0,7); pc.fill();
+        pc.setLineDash([3,4]); pc.lineWidth=1.5; pc.beginPath(); pc.moveTo(x,y); pc.lineTo(w/2+ (w/2+80-w/2),y); pc.stroke(); pc.setLineDash([]); });
+      pc.fillStyle=COL.mut; pc.font='12px sans-serif'; pc.fillText('timing "clock hands"',22,w-6);
+      // caption
+      let txt='';
+      if(cfg.short) txt='Short circuit: the source is joined to itself by bare wire.';
+      else if(cfg.phase===null) txt=(cfg.magM>0.05||cfg.magA>0.05)?'Only one winding is carrying current.':'No winding is carrying current.';
+      else { const p=cfg.phase, a=Math.abs(p);
+        txt=a<12||a>168?'Both currents rise and fall <b>together</b> (in step).':
+            (Math.abs(a-90)<14?`The ${p>0?'<b style="color:'+COL.aux+'">auxiliary</b>':'<b style="color:'+COL.main+'">main</b>'} current peaks <b>a quarter cycle earlier</b> than the other.`:
+            `One current peaks a little earlier than the other (${a<90?'less':'more'} than a quarter cycle).`); }
+      cap.innerHTML=txt;
+      const round=1-cfg.an.ratio, str=Math.min(1,cfg.an.major/1.0);
+      wrap.querySelector('#q-round').style.width=(cfg.short?0:round*100)+'%'; wrap.querySelector('#q-str').style.width=(cfg.short?0:str*100)+'%';
+    }};
+}
+
+/* ---------- Fan icon + speed gauge ---------- */
+function FanView(){
+  const svg=el('svg',{viewBox:'0 0 220 220',class:'fan-svg'});
+  svg.append(el('circle',{cx:110,cy:110,r:104,fill:'#0f1b33',stroke:'#26385f','stroke-width':3}));
+  const rot=el('g',{transform:'translate(110,110)'});
+  for(let i=0;i<3;i++){ const a=i*120; rot.append(el('path',{d:'M0,-12 C 22,-30 30,-70 8,-96 C -10,-98 -26,-60 -14,-14 Z',fill:'#c9a46a',stroke:'#e9cf9d','stroke-width':2,transform:`rotate(${a})`})); }
+  rot.append(el('circle',{r:20,fill:'#8ea0c8',stroke:'#c5d0ea','stroke-width':3}),el('circle',{r:6,fill:'#0f1b33'}));
+  const inner=el('g'); inner.append(rot); svg.append(inner);
+  return {svg,set(theta){ rot.setAttribute('transform',`translate(110,110) rotate(${-deg(theta)})`); }};
+}
+function Gauge(){
+  const w=el('div',{class:'gauge'});
+  const track=el('div',{class:'gtrack'}), fill=el('i'), mark=el('b'); track.append(fill,mark);
+  const lab=el('div',{class:'glab'}), st=el('div',{class:'gstate'});
+  w.append(el('div',{class:'gt'},'Fan speed'),track,el('div',{class:'gscale'},el('span',{},'stopped'),el('span',{},'as fast as the field')),st);
+  return {el:w,set(wr,ws){ const f=Math.max(0,Math.min(1.05,Math.abs(wr)/ws)); fill.style.width=(f*100/1.05)+'%'; mark.style.left=(100/1.05)+'%';
+    st.textContent=f<0.03?'Stopped':(f<0.4?'Turning slowly':(f<0.85?'Picking up speed':'Running at full speed (just a little behind the field)')); return f; }};
+}
+
+/* ---------- helpers / diagnostics ---------- */
+const COIL_LABEL={M1:'Main coil 1',M2:'Main coil 2',A1:'Aux coil 1',A2:'Aux coil 2'};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const good=t=>({k:'good',t}), bad=t=>({k:'bad',t}), tip=t=>({k:'tip',t});
+const dirName=d=>d==='ccw'?'anticlockwise':(d==='cw'?'clockwise':'nowhere');
+const toothOf=(layout,c)=>Object.keys(layout).find(k=>layout[k]===c);
+const MODES={
+  layout:{layout:true,orient:false,wires:false,cap:false},
+  orient:{layout:true,orient:true,wires:false,cap:false},
+  wires:{layout:true,orient:true,wires:true,cap:false},
+  cap:{layout:true,orient:true,wires:true,cap:true},
+};
+function diagLayout(S){
+  const items=[]; const missing=COILS.filter(c=>!Object.values(S.layout).includes(c));
+  if(missing.length) return {ok:false,items:[bad(`${missing.length} coil${missing.length>1?'s are':' is'} still in the tray. All four coils must sit on the stator.`)]};
+  let ok=true;
+  ['M','A'].forEach(w=>{
+    const cs=COILS.filter(c=>c[0]===w), t1=toothOf(S.layout,cs[0]), t2=toothOf(S.layout,cs[1]);
+    if(OPP[t1]!==t2){ ok=false; items.push(bad(`<b>${WNAME[w]} winding:</b> its two coils sit on neighbouring teeth (${TOOTH_NAME[t1]} and ${TOOTH_NAME[t2]}). Side by side, they would send the flux the short way round the iron instead of through the rotor. The dashed guide line misses the rotor centre.`)); }
+    else items.push(good(`<b>${WNAME[w]} winding:</b> its coils face each other (${TOOTH_NAME[t1]} and ${TOOTH_NAME[t2]}), so the flux can cross the rotor like a straight bar magnet.`));
+  });
+  if(!ok){ const cfg=evaluate(S,MODES.layout);
+    items.push(tip(`Live preview says: the field ${cfg.an.ratio>0.9?'only swings to and fro along one line, because both windings now push along the <b>same</b> direction.':'is not a clean circle yet.'}`)); }
+  else items.push(good('The two windings are at <b>right angles</b> in space. That is the first half of making a rotating field.'));
+  return {ok,items};
+}
+function diagOrient(S){
+  const cfg=evaluate(S,MODES.orient), items=[]; let ok=true;
+  ['M','A'].forEach(w=>{
+    const m=Math.hypot(...cfg.D[w]);
+    const cs=COILS.filter(c=>c[0]===w), poles=cs.map(c=>cfg.orient[c]>0?'N':'S');
+    if(m<0.2){ ok=false; items.push(bad(`<b>${WNAME[w]} winding:</b> at this instant both of its coils make a <b>${poles[0]}</b> pole facing the rotor. Two ${poles[0]} poles push against each other, so the field cancels in the middle. Flip one coil.`)); }
+    else items.push(good(`<b>${WNAME[w]} winding:</b> one North and one South face the rotor: a clean bar magnet across the rotor.`));
+  });
+  return {ok,items};
+}
+function diagCircuit(S,mode){
+  const cfg=evaluate(S,mode), items=[]; let ok=true;
+  if(cfg.short){ return {ok:false,items:[bad('<b>Short circuit!</b> The live (L) and neutral (N) terminals are joined by wire alone. Nothing limits the current, so the fuse would blow. Every path from L to N must pass through a winding.')],cfg}; }
+  const un=TERMS.filter(t=>!cfg.ckt.connected[t]);
+  const nm={ 'S+':'source L','S-':'source N',M1:'main end 1',M2:'main end 2',A1:'aux end 1',A2:'aux end 2',C1:'capacitor left',C2:'capacitor right'};
+  if(un.length) items.push(tip('Unconnected: '+un.map(t=>nm[t]).join(', ')+'.'));
+  if(cfg.magM<0.05){ ok=false; items.push(bad('<b>Main winding</b> carries no current: there is no complete loop from L, through it, back to N.')); }
+  if(cfg.magA<0.05){ ok=false; items.push(bad('<b>Auxiliary winding</b> carries no current: there is no complete loop from L, through it, back to N.')); }
+  if(ok){
+    const capUsed=Cx.abs(cfg.ckt.Ic)>0.03;
+    if(cfg.an.ratio>0.5){ ok=false;
+      items.push(bad('Both windings get their current <b>at the same moment</b>, so both magnets rise, fall and flip together. The field only swings to and fro along a line; the rotor feels equal tugs both ways and will not start.'));
+      items.push(tip(capUsed?'The capacitor does carry current, but it delays <b>both</b> windings equally (or none of them alone). It must sit in the path of <b>one</b> winding only.':'The capacitor is not in the path of any winding. A capacitor sitting across the source, or hanging loose, changes nothing for the windings.'));
+    } else {
+      items.push(good(`The two currents now peak at different moments (the ${cfg.phase>0?'auxiliary':'main'} winding leads). The field turns <b>${dirName(cfg.an.dir)}</b>.`));
+      if(cfg.phase<0) items.push(tip('Your capacitor is in series with the <b>main</b> winding. That works too, but the fan will spin the other way round.'));
+    }
+  }
+  return {ok,items,cfg};
+}
+function diagCap(S,mode){
+  const cfg=evaluate(S,mode), items=[]; if(cfg.short||cfg.magM<.05||cfg.magA<.05) return {ok:false,items:[bad('One winding is not carrying current. Go back and check the circuit.')],cfg};
+  const capIsAux=Cx.abs(Cx.sub(cfg.ckt.Ic,Cx.sc(cfg.ckt.Ia,PHYS.I_NOM)))<Cx.abs(Cx.sub(cfg.ckt.Ic,Cx.sc(cfg.ckt.Im,PHYS.I_NOM)));
+  const rcap=capIsAux?cfg.magA/cfg.magM:cfg.magM/cfg.magA;      // strength of the winding behind the capacitor vs the other
+  const ok=cfg.an.ratio<=0.3&&cfg.an.major>=0.7;
+  if(ok){ items.push(good('The field tip traces an almost perfect circle: equal strength, a quarter cycle apart.')); }
+  else {
+    if(rcap<0.8) items.push(bad('The winding behind the capacitor gets <b>too little current</b> (the capacitor is too small and holds it back). Its magnet is weak, so the field is a squashed ellipse.'));
+    else if(rcap>1.25) items.push(bad('The winding behind the capacitor gets <b>too much current</b>, and the delay is too short. The capacitor is too big.'));
+    else items.push(bad('Strength is close but the timing is a bit off. Fine-tune the capacitor.'));
+    items.push(tip(rcap<1?'Turn the capacitor <b>up</b> (bigger).':'Turn the capacitor <b>down</b> (smaller).'));
+  }
+  return {ok,items,cfg};
+}
+
+/* ---------- step texts ---------- */
+const OR=`<b style="color:${COL.main}">`, BL=`<b style="color:${COL.aux}">`;
+const STEPS=[
+ {name:'Meet the parts',
+  idea:`<p>A ceiling-fan motor has <b>no magnets and no brushes</b>. It works because a <b>magnetic field that rotates</b> drags a metal rotor around with it. Your job: build the machine that makes that field spin, using only the alternating mains supply.</p><p>First, get to know the six parts.</p>`,
+  task:`Click every part on the diagram to read about it. Then pass the quiz: name each highlighted part.`},
+ {name:'Place the coils',
+  idea:`<p><b>Current makes a magnet.</b> A coil carrying current behaves like a bar magnet. With <b>alternating</b> current the current keeps reversing, so the magnet keeps flipping N↔S. One magnet can only flip; its field never turns.</p>
+  <p>To get rotation we use <b>two magnets at right angles</b> that take turns, like pushing a swing north, then east, then south, then west. The stator has four teeth, so we make two <b>windings</b> of two coils each:</p>
+  <ul><li>${OR}Main winding</b>: Main coil 1 + Main coil 2</li><li>${BL}Auxiliary winding</b>: Aux coil 1 + Aux coil 2</li></ul>
+  <p>The two coils of one winding must <b>face each other</b>, so their flux runs straight across the rotor like one bar magnet.</p>`,
+  task:`Drag the four coils onto the four teeth (or tap a coil, then tap a tooth).`},
+ {name:'Wire directions',
+  idea:`<p>Each coil’s wire loops round its tooth. On one side the current comes <b>toward you</b> (⊙ dot), on the other it goes <b>away</b> (⊗ cross).</p>
+  <p><b>Right-hand grip rule:</b> curl your fingers the way the current circulates; your thumb points along the field inside the coil. If the field points <i>into the rotor</i>, that tooth face is a <b>North</b> pole; if it points <i>out of the rotor</i>, it is <b>South</b>.</p>
+  <p>The two coils of a winding carry the same current. To act as <b>one</b> bar magnet across the rotor, one face must be N and the other S. Two like poles facing each other just fight, and the field in the middle cancels.</p>`,
+  task:`Click a coil to reverse how its wire is wound (dots ↔ crosses) until each winding gives one North and one South.`},
+ {name:'Build the circuit',
+  idea:`<p>Both windings hang across the same supply, so their currents rise and fall <b>together</b>. Both magnets are strongest at the same instant, so the field only swings to and fro along a diagonal. The rotor feels equal pushes both ways: <b>no rotation</b>.</p>
+  <p>We need the auxiliary current to peak a <b>quarter of a cycle</b> before or after the main one. A coil’s current <i>lags</i> behind the voltage; a <b>capacitor’s current leads</b>. Put a capacitor in the path of <b>one</b> winding and its current shifts in time.</p>
+  <p>Currents need <b>closed loops</b>. Click a terminal, then another, to join them with a wire. Click a wire to remove it. “End 1 → end 2” is the direction of a winding’s <i>positive</i> current: the one your dots and crosses assumed.</p>`,
+  task:`Wire the circuit so the two currents peak at different moments. The scope and the field preview react as you wire.`},
+ {name:'Size the capacitor',
+  idea:`<p>Timing is only half the story; <b>strength</b> matters too. The capacitor also limits the current in its winding. <b>Too small:</b> that winding is starved, its magnet is weak, and the field is a squashed ellipse (a poor starter). <b>Too big:</b> it delays the current too little.</p>
+  <p>The sweet spot gives <b>equal strength, a quarter cycle apart</b>. Then the tip of the field traces a perfect circle at a steady strength.</p>`,
+  task:`Slide the capacitor until the field tip traces a circle: both quality bars full.`},
+ {name:'Power on',
+  idea:`<p><b>Why does the rotor follow the field?</b> The rotating field sweeps across the rotor’s metal bars. A changing field through a conductor induces a current (Faraday). A current in a magnetic field feels a force (motor effect). By Lenz’s law that force tries to reduce the relative motion, so the rotor <b>chases the field</b>.</p>
+  <p>It never quite catches up: at exactly the field’s speed there would be no relative motion, no induced current and no force. That small lag is called <b>slip</b>.</p>`,
+  task:`Press <b>POWER ON</b>. The fan must start by itself and reach near full speed.`},
+ {name:'Fault lab',
+  idea:`<p><b>What if the capacitor dies?</b> With one working winding the field doesn’t rotate; it pulses along a line. A pulsing field is exactly the same as <b>two equal fields spinning in opposite directions</b> (switch them on below). At rest they tug the rotor equally hard both ways, so it cannot start.</p>
+  <p>Push the blades one way: the rotor now moves <i>with</i> one twin field and <i>against</i> the other. The “with” field pulls harder, the “against” field weaker, so the fan keeps going the way you pushed, though weakly.</p>`,
+  task:`Complete the three experiments below.`}
+];
+const HINTS=[
+ [],
+ ['Look at the dashed guide lines: each winding should look like one straight bar magnet passing through the rotor.',
+  'A winding’s two coils must sit on <b>opposite</b> teeth (top–bottom or left–right). The other winding then takes the remaining pair, so the windings are at right angles.',
+  'Try: Main 1 → top, Main 2 → bottom, Aux 1 → left, Aux 2 → right.'],
+ ['Switch on “Show poles” and look at the two coils of each winding.',
+  'You need <b>North on one tooth and South on the opposite one</b>. Two North (or two South) poles facing each other cancel.',
+  'Click one coil of any winding that shows the same letter twice. In a correct winding the dots/crosses of its two coils look <b>identical</b> on screen.'],
+ ['Does every terminal have a wire? Each winding needs a loop from L, through it, to N.',
+  'Join each winding across L and N. Then put the capacitor <b>in series</b> with one winding: all of that winding’s current must pass through the capacitor.',
+  'Wires: L → main end 1, main end 2 → N; L → capacitor left, capacitor right → aux end 1, aux end 2 → N.'],
+ ['Watch the trail drawn by the arrow tip. A circle means a smooth rotating field.',
+  'Look at the two quality bars: the field shape bar fills as the tip trail becomes round.',
+  'Aim for the middle of the slider: shape and strength should both be nearly full.'],
+ ['If nothing moves, check the feedback after a few seconds.', 'A fan only starts by itself if the field rotates cleanly. Revisit capacitor size and wiring.','Go back to earlier steps: the field preview there must trace a circle.'],
+ []];
+
+/* ---------- the game ---------- */
+function mount(root,opts){
+  opts=opts||{};
+  root.innerHTML=''; root.classList.add('baf');
+  const S={step:0,cleared:Array(7).fill(false),
+    layout:{T:null,R:null,B:null,L:null},factoryLayout:{T:'M1',B:'M2',L:'A1',R:'A2'},
+    orient:{M1:1,M2:1,A1:1,A2:1},orientInit:false,wires:[],cap:Math.random()<.5?0.3:2.4,fault:'ok',
+    showPoles:false,animAC:false,muteAux:false,twins:false,guide:true,speed:1,tPrev:0,selected:null,hintLevel:0,
+    quiz:{phase:'explore',seen:new Set(),order:shuffle(PARTS.map(p=>p.id)),i:0,errors:0,info:null},
+    lab:{stalled:false,started:false,reversed:false,firstDir:0,stallT:0,okT:0},
+    failShown:false,done:false};
+  const P={on:false,motor:new Motor(),fuse:false,failT:0};
+  const invalidateFrom=i=>{ for(let j=i;j<7;j++) S.cleared[j]=false; };
+  const firstOpen=()=>{ let i=0; while(i<6&&S.cleared[i]) i++; return i; };
+
+  /* DOM */
+  const head=el('header',{class:'hd'},el('div',{class:'logo'},el('span',{class:'logo-ic'},'⚙'),el('div',{},el('h1',{},'Build a Ceiling Fan'),el('p',{},'Make a magnetic field rotate - and watch real physics decide if your fan works'))));
+  const stepper=el('nav',{class:'stepper'});
+  const stage=el('section',{class:'stage'}); const left=el('div',{class:'colL'}), right=el('div',{class:'colR'}); stage.append(left,right);
+  const note=el('aside',{class:'note'});
+  const main=el('main',{class:'mn'},stage,note);
+  root.append(head,stepper,main);
+
+  /* widgets */
+  const stator=StatorView(k=>{ if(S.step===1&&S.selected) placeCoil(S.selected,k); });
+  const parts=PartsView(id=>{ if(S.quiz.phase==='explore'){ S.quiz.seen.add(id); S.quiz.info=id; renderStage(); renderNote(); } });
+  const circuit=CircuitView(S,()=>{ if(S.step<6) invalidateFrom(3); S.failShown=false; fb(null); });
+  const instr=Instruments(); const fan=FanView(); const gauge=Gauge();
+  const toast=el('div',{class:'toast'}); root.append(toast);
+  let toastT=0; const showToast=(t)=>{ toast.innerHTML=t; toast.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>toast.classList.remove('on'),3800); };
+
+  /* ---- coil tray / drag ---- */
+  const tray=el('div',{class:'tray'});
+  function drawTray(){
+    tray.innerHTML=''; tray.append(el('div',{class:'tray-t'},'Coils – drag them onto the stator'));
+    const row=el('div',{class:'tray-row'});
+    COILS.forEach(c=>{ const placed=Object.values(S.layout).includes(c);
+      const chip=el('div',{class:'chip'+(S.selected===c?' sel':'')+(placed?' placed':''),style:`border-color:${WCOL[c[0]]};color:${WCOL[c[0]]}`,'data-coil':c},COIL_LABEL[c]+(placed?' ✓':''));
+      chip.addEventListener('pointerdown',ev=>beginDrag(ev,c)); row.append(chip); });
+    tray.append(row,el('button',{class:'btn ghost',onclick:()=>{ S.layout={T:null,R:null,B:null,L:null}; S.selected=null; invalidateFrom(1); fb(null); drawTray(); renderNote(); }},'Clear stator'));
+  }
+  function slotAt(cx,cy){ const svg=stator.svg, pt=svg.createSVGPoint(); pt.x=cx; pt.y=cy; const m=svg.getScreenCTM(); if(!m) return null; const p=pt.matrixTransform(m.inverse());
+    let best=null,bd=120; for(const k in TEETH){ const [x,y]=stator.T[k].center; const d=Math.hypot(p.x-x,p.y-y); if(d<bd){bd=d;best=k;} } return best; }
+  function placeCoil(c,k){
+    const from=toothOf(S.layout,c); const other=S.layout[k];
+    if(from) S.layout[from]=other||null; if(other&&!from){ /* displaced coil returns to the tray */ }
+    S.layout[k]=c; S.selected=null; invalidateFrom(1); S.failShown=false; fb(null); drawTray(); renderNote();
+  }
+  function beginDrag(ev,c){
+    ev.preventDefault(); const ghost=el('div',{class:'dragghost',style:`border-color:${WCOL[c[0]]};color:${WCOL[c[0]]}`},COIL_LABEL[c]); root.append(ghost);
+    const sx=ev.clientX, sy=ev.clientY; let moved=false;
+    const pos=e=>{ ghost.style.left=e.clientX+'px'; ghost.style.top=e.clientY+'px'; }; pos(ev);
+    const mv=e=>{ pos(e); if(Math.hypot(e.clientX-sx,e.clientY-sy)>6) moved=true; };
+    const up=e=>{ window.removeEventListener('pointermove',mv); window.removeEventListener('pointerup',up); ghost.remove();
+      if(moved){ const k=slotAt(e.clientX,e.clientY); const svgR=stator.svg.getBoundingClientRect();
+        const inside=e.clientX>=svgR.left&&e.clientX<=svgR.right&&e.clientY>=svgR.top&&e.clientY<=svgR.bottom;
+        if(k&&inside) placeCoil(c,k); else if(toothOf(S.layout,c)){ S.layout[toothOf(S.layout,c)]=null; invalidateFrom(1); fb(null); drawTray(); renderNote(); } }
+      else { S.selected=S.selected===c?null:c; drawTray(); } };
+    window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up);
+  }
+  // click on placed coil in the stator: pick it up / flip orientation depending on step
+  stator.svg.addEventListener('click',ev=>{
+    const svg=stator.svg; const k=slotAt(ev.clientX,ev.clientY); if(!k) return;
+    const r=svg.getBoundingClientRect(); if(ev.clientX<r.left||ev.clientX>r.right) return;
+    const c=S.layout[k]; if(!c) return;
+    if(S.step===2){ S.orient[c]=-S.orient[c]; invalidateFrom(2); S.failShown=false; fb(null); renderNote(); }
+  });
+  // pick up placed coils with pointer drag in step 1
+  stator.svg.addEventListener('pointerdown',ev=>{ if(S.step!==1) return; const k=slotAt(ev.clientX,ev.clientY); const c=k&&S.layout[k]; if(!c) return; beginDrag(ev,c); });
+
+  /* ---- feedback ---- */
+  const fbBox=el('div',{class:'fb-box'});
+  function fb(res){ fbBox.innerHTML=''; if(!res) return; res.items.forEach(i=>fbBox.append(el('div',{class:'fb '+i.k,html:(i.k==='good'?'✔ ':i.k==='bad'?'✖ ':'💡 ')+i.t}))); }
+
+  /* ---- stage composition ---- */
+  function chk(label,key,onch){ const id='c'+Math.random().toString(36).slice(2,7); const i=el('input',{type:'checkbox',id}); i.checked=!!S[key]; i.addEventListener('change',()=>{ S[key]=i.checked; onch&&onch(); }); return el('label',{class:'chk',for:id},i,label); }
+  function speedBtns(){ return el('div',{class:'tool'},'Time:',...[[1,'normal'],[3,'fast-forward']].map(([v,l])=>el('button',{class:'btn mini'+(S.speed===v?' on':''),onclick:()=>{S.speed=v;renderStage();}},l))); }
+  const legend=el('div',{class:'card legend'},el('h3',{},'Reading the picture'),
+    el('div',{html:`<p><span class="sym">⊙</span> current coming <b>toward</b> you</p><p><span class="sym">⊗</span> current going <b>away</b> from you</p><p>${OR}Orange</b> coils = main winding, ${BL}blue</b> coils = auxiliary winding.</p><p>The <b>white arrow</b> is the net magnetic field in the middle; the pale trail is the path its tip draws.</p><p>Brighter coil = more current right now.</p>`}));
+  const gripCard=el('div',{class:'card'},el('h3',{},'Right-hand grip rule'),el('div',{html:'<p>Fingers curl the way the current goes round the coil → thumb points along the field inside it.</p><p>Field pointing <b>into the rotor</b> = <span class="nb N">N</span> face. Field pointing <b>out of the rotor</b> = <span class="nb S">S</span> face.</p>'}));
+  const capPanel=el('div',{class:'card cap-panel'});
+  function drawCapPanel(){
+    capPanel.innerHTML=''; const v=Math.round(Math.log(S.cap/0.15)/Math.log(20)*100);
+    const plate=el('div',{class:'plates'},el('i',{style:`height:${24+Math.min(1,v/100)*52}px`}),el('i',{style:`height:${24+Math.min(1,v/100)*52}px`}));
+    const sl=el('input',{type:'range',min:0,max:100,value:v,class:'slider'}); sl.addEventListener('input',()=>{ S.cap=0.15*Math.pow(20,sl.value/100); invalidateFrom(4); S.failShown=false; plate.childNodes.forEach(p=>p.style.height=(24+sl.value/100*52)+'px'); fb(null); renderNoteButtons(); });
+    capPanel.append(el('h3',{},'Capacitor size'),el('div',{class:'cap-row'},plate,el('div',{class:'cap-sl'},sl,el('div',{class:'sl-lab'},el('span',{},'small'),el('span',{},'big')))),
+      el('p',{class:'muted',html:'The capacitor sits in the circuit you built. A bigger capacitor lets more current through and delays it less.'}));
+  }
+  const powerPanel=el('div',{class:'card power'});
+  function drawPower(){
+    powerPanel.innerHTML='';
+    const btn=el('button',{class:'btn big '+(P.on?'stop':'go'),onclick:()=>{ if(P.on){ P.on=false; } else { P.fuse=false; P.on=true; S.failShown=false; fb(null); } drawPower(); }},P.on?'⏻ POWER OFF':'⏻ POWER ON');
+    const reset=el('button',{class:'btn ghost',onclick:()=>{ P.on=false; P.motor.reset(); S.lab.stallT=0; S.lab.okT=0; P.failT=0; S.failShown=false; fb(null); drawPower(); }},'Stop & reset rotor');
+    powerPanel.append(el('div',{class:'prow'},btn,reset));
+    if(S.step===6){
+      powerPanel.append(el('div',{class:'prow'},el('span',{class:'lbl'},'Push the blades:'),
+        el('button',{class:'btn',onclick:()=>P.motor.push(-0.25*PHYS.W_S)},'↻ clockwise'),el('button',{class:'btn',onclick:()=>P.motor.push(0.25*PHYS.W_S)},'↺ anticlockwise')));
+    }
+    powerPanel.append(el('div',{class:'prow'},speedBtns()));
+  }
+  const faultPanel=el('div',{class:'card'});
+  function drawFault(){
+    faultPanel.innerHTML=''; faultPanel.append(el('h3',{},'Capacitor condition'));
+    const row=el('div',{class:'prow'}); [['ok','Healthy'],['weak','Weak (lost most of its capacity)'],['open','Failed (open circuit)']].forEach(([v,l])=>row.append(el('button',{class:'btn mini'+(S.fault===v?' on':''),onclick:()=>{ S.fault=v; S.lab.stallT=0; drawFault(); renderNote(); }},l)));
+    faultPanel.append(row,chk('Show the two hidden twin fields (green = forward, red = backward)','twins'),
+      el('button',{class:'btn ghost',onclick:()=>{ S.wires=FACTORY_WIRES.map(w=>w.slice()); circuit.draw(); }},'Restore the working circuit'));
+  }
+  const infoCard=el('div',{class:'card info'});
+  function drawInfo(){ const id=S.quiz.info; infoCard.innerHTML=''; if(S.quiz.phase!=='explore'){ infoCard.style.display='none'; return; } infoCard.style.display='';
+    if(!id) infoCard.append(el('p',{class:'muted'},'Tap a part of the picture to learn what it does.')); else { const p=PARTS.find(x=>x.id===id); infoCard.append(el('h3',{},p.name),el('p',{},p.desc)); } }
+  const toolsRow=el('div',{class:'tools'});
+  function drawTools(){
+    toolsRow.innerHTML='';
+    if(S.step===1) toolsRow.append(chk('Show flux-path guide','guide'),chk('Switch off the aux winding','muteAux'));
+    if(S.step===2) toolsRow.append(chk('Show poles (N / S)','showPoles'),chk('Animate with AC','animAC'));
+    if(S.step>=3&&S.step<=4) toolsRow.append(chk('Show poles (N / S)','showPoles'),chk('Switch off the aux winding','muteAux'));
+    if(S.step>=5) toolsRow.append(chk('Show poles (N / S)','showPoles'));
+    if(S.step>=1&&S.step<=4) toolsRow.append(speedBtns());
+  }
+  function renderStage(){
+    left.innerHTML=''; right.innerHTML=''; stage.className='stage s'+S.step;
+    const sv=(cls)=>{ stator.svg.setAttribute('class','stator-svg '+(cls||'')); return stator.svg; };
+    if(S.step===0){ drawInfo(); left.append(parts.svg,infoCard); }
+    else if(S.step===1){ drawTray(); left.append(sv(),tray,toolsRow); right.append(legend); }
+    else if(S.step===2){ left.append(sv(),toolsRow); right.append(legend,gripCard); }
+    else if(S.step===3){ left.append(circuit.svg); right.append(sv('small'),toolsRow,instr.el); }
+    else if(S.step===4){ drawCapPanel(); left.append(sv(),toolsRow); right.append(capPanel,instr.el); }
+    else if(S.step===5){ drawPower(); left.append(sv(),toolsRow); right.append(powerPanel,el('div',{class:'fanrow'},fan.svg,gauge.el),instr.el); }
+    else { drawPower(); drawFault(); left.append(sv(),toolsRow); right.append(faultPanel,powerPanel,el('div',{class:'fanrow'},fan.svg,gauge.el),el('div',{class:'card'},el('h3',{},'Circuit (editable)'),circuit.svg),instr.el); }
+    drawTools();
+  }
+
+  /* ---- notebook ---- */
+  const nTitle=el('h2'), nIdea=el('div',{class:'idea'}), nTask=el('div',{class:'task'}), nExtra=el('div',{class:'extra'});
+  const bCheck=el('button',{class:'btn primary',onclick:()=>doCheck()},'Check my build'), bHint=el('button',{class:'btn',onclick:()=>doHint()},'💡 Need a hint?');
+  const bBack=el('button',{class:'btn ghost',onclick:()=>go(S.step-1)},'← Back'), bNext=el('button',{class:'btn go',onclick:()=>{ if(S.step===6) finish(); else go(S.step+1); }},'Next →');
+  const actions=el('div',{class:'actions'},bBack,bCheck,bHint,bNext);
+  note.append(el('div',{class:'stepno'}),nTitle,nIdea,el('div',{class:'taskwrap'},el('span',{class:'tk'},'Your task'),nTask),nExtra,fbBox,actions);
+  function renderNoteButtons(){
+    const open=S.cleared[S.step];
+    bNext.disabled=!open; bNext.textContent=S.step===6?'Finish ✓':'Next →'; bNext.classList.toggle('pulse',open);
+    bBack.style.display=S.step>0?'':'none';
+    bCheck.style.display=(S.step===0||S.step===5||S.step===6)?'none':''; bHint.style.display=(S.step===0)?'none':'';
+  }
+  function renderNote(){
+    note.querySelector('.stepno').textContent=`Step ${S.step+1} of 7`;
+    nTitle.textContent=STEPS[S.step].name; nIdea.innerHTML=STEPS[S.step].idea; nTask.innerHTML=STEPS[S.step].task;
+    nExtra.innerHTML='';
+    if(S.step===0) renderQuiz();
+    if(S.step===6) renderLabTasks();
+    renderNoteButtons(); renderStepper();
+  }
+  function renderQuiz(){
+    const q=S.quiz;
+    if(S.cleared[0]){ nExtra.append(el('div',{class:'fb good',html:'✔ All six parts identified.'})); parts.set(null,q.seen); return; }
+    if(q.phase==='explore'){
+      parts.set(q.info,q.seen);
+      nExtra.append(el('div',{class:'progress'},`Parts explored: ${q.seen.size} / 6`));
+      const b=el('button',{class:'btn primary',onclick:()=>{ q.phase='quiz'; q.i=0; q.errors=0; renderNote(); renderStage(); }},'Start the quiz'); b.disabled=q.seen.size<6; nExtra.append(b);
+    } else {
+      const id=q.order[q.i]; parts.set(id,null);
+      nExtra.append(el('div',{class:'progress'},`Question ${q.i+1} of 6 – which part is glowing?`));
+      const row=el('div',{class:'choices'});
+      shuffle(PARTS).forEach(p=>row.append(el('button',{class:'btn choice',onclick:(e)=>{
+        if(p.id===id){ q.i++; q.errors=0; fb(null); if(q.i>=6){ S.cleared[0]=true; showToast('✔ Quiz passed!'); renderNote(); } else renderNote(); }
+        else { q.errors++; e.target.classList.add('wrong'); fb({items:[bad('Not quite: that is not the highlighted part.'),tip(PARTS.find(x=>x.id===id).cue)]}); }
+      }},p.name)));
+      nExtra.append(row);
+    }
+  }
+  function renderLabTasks(){
+    const L=S.lab; const t=(d,l)=>el('div',{class:'lab '+(d?'done':'')},(d?'✔ ':'○ ')+l);
+    nExtra.append(t(L.stalled,'1. Set the capacitor to <b>Failed</b>, press POWER ON and see that the fan will <b>not</b> start by itself.'.replace(/<[^>]+>/g,'')),
+      t(L.started,'2. With the capacitor still failed, <b>push the blades</b>: the fan should keep turning on its own.'.replace(/<[^>]+>/g,'')),
+      t(L.reversed,'3. Restore the capacitor, then make the fan spin the <b>opposite way</b> by changing the circuit (hint: swap the two ends of the auxiliary winding).'.replace(/<[^>]+>/g,'')));
+  }
+  function renderStepper(){
+    stepper.innerHTML=''; const open=firstOpen();
+    STEPS.forEach((s,i)=>{ const locked=i>open; const b=el('button',{class:'pill'+(i===S.step?' cur':'')+(S.cleared[i]?' done':'')+(locked?' lock':''),disabled:locked,onclick:()=>go(i)},
+      el('span',{class:'n'},S.cleared[i]?'✓':String(i+1)),el('span',{class:'l'},s.name)); stepper.append(b); });
+  }
+  function go(i){
+    if(i<0||i>6||i>firstOpen()) return; S.step=i; fb(null); S.hintLevel=0; S.selected=null; S.failShown=false;
+    if(i===2&&!S.orientInit&&S.cleared[1]){ initOrient(); }
+    if(i===3&&S.wires.length===0&&!S.cleared[3]) {}
+    if(i<5){ P.on=false; }
+    renderStage(); renderNote(); window.scrollTo&&root.scrollIntoView&&0;
+  }
+  function initOrient(){ S.orientInit=true; for(const k in TEETH){ const c=S.layout[k]; if(c) S.orient[c]=FACTORY_O_BY_TOOTH[k]; }
+    S.orient.M2=-S.orient.M2; if(Math.random()<.6) S.orient.A1=-S.orient.A1; }
+  function doHint(){
+    const h=HINTS[S.step]; if(!h||!h.length) return; const lvl=Math.min(S.hintLevel,h.length-1); S.hintLevel++;
+    fbBox.append(el('div',{class:'fb tip',html:`💡 <b>Hint ${lvl+1}/3:</b> ${h[lvl]}`}));
+  }
+  function doCheck(){
+    let res;
+    if(S.step===1) res=diagLayout(S);
+    else if(S.step===2) res=diagOrient(S);
+    else if(S.step===3) res=diagCircuit(S,MODES.wires);
+    else if(S.step===4) res=diagCap(S,MODES.cap);
+    if(!res) return;
+    fb(res); S.cleared[S.step]=res.ok; if(res.ok){ showToast(`✔ Step ${S.step+1} cleared!`); for(let j=S.step+1;j<7;j++) if(j>S.step) {/* keep later flags false */} if(S.step===1&&!S.orientInit) initOrient(); }
+    else invalidateFrom(S.step);
+    renderNoteButtons(); renderStepper();
+  }
+  function finish(){
+    S.done=true; const m=el('div',{class:'modal'},el('div',{class:'mc'},el('h2',{},'🎉 You built a ceiling fan!'),
+      el('ol',{html:`<li><b>Current makes a magnet</b>, and alternating current makes a magnet that flips.</li>
+      <li>Two windings <b>at right angles</b> in space, each made of coils facing each other, give two independent magnets.</li>
+      <li>The capacitor makes one current peak <b>a quarter cycle apart</b> from the other (a coil’s current lags, a capacitor’s leads), at about equal strength.</li>
+      <li>Two magnets taking turns at right angles <b>add up to a field that rotates</b>.</li>
+      <li>The rotating field induces currents in the rotor bars, and the force on those currents makes the rotor <b>chase the field</b> (never quite catching it).</li>
+      <li>Without the capacitor the field only pulses: two equal twin fields spinning opposite ways cancel at rest, so the fan needs a push, and runs weakly.</li>`}),
+      el('button',{class:'btn go',onclick:()=>{ m.remove(); opts.onComplete&&opts.onComplete(); }},'Keep experimenting')));
+    root.append(m);
+  }
+
+  /* ---- main loop ---- */
+  function modeFor(step){ return {layout:step>=1,orient:step>=2,wires:step>=3,cap:step>=4,fault:step===6?S.fault:'ok',muteAux:S.muteAux&&(step===1||step===3||step===4)}; }
+  let last=performance.now(), acc=0;
+  function frame(now){
+    const dt=Math.min(0.05,(now-last)/1000); last=now;
+    try{
+      const step=S.step, mode=modeFor(step), cfg=evaluate(S,mode);
+      if(step===0){ /* parts only */ }
+      else {
+        let t,live,theta=0,B=null;
+        if(step>=5){
+          if(P.on&&cfg.short&&!P.fuse){ P.fuse=true; P.on=false; drawPower(); fb({items:[bad('<b>Fuse blown!</b> The supply is shorted. Check the wiring in the circuit.')]}); }
+          const sdt=1/240; acc+=dt*S.speed; let n=0;
+          while(acc>=sdt&&n<60){ const F=(P.on&&!cfg.short)?(tt=>fieldAt(cfg.an,PHYS.W_S*tt)):(()=>[0,0]); P.motor.step(sdt,F); acc-=sdt; n++; }
+          if(acc>0.2) acc=0;
+          t=P.motor.t; live=P.on&&!cfg.short; theta=P.motor.th;
+          B=live?fieldAt(cfg.an,PHYS.W_S*t):null;
+          const f=gauge.set(P.motor.w,PHYS.W_S); fan.set(theta);
+          trackPlay(cfg,f,dt*S.speed);
+        } else { S.tPrev+=dt*S.speed; t=S.tPrev; live=true; B=fieldAt(cfg.an,PHYS.W_S*t); }
+        stator.update({cfg,t,step,live,showPoles:S.showPoles||step>=4&&false,animAC:S.animAC,guide:S.guide,twins:S.twins&&step===6,theta,B,selected:S.selected,hideField:false});
+        if(step===3||step===6) circuit.update(cfg,t,live);
+        if(step>=3) instr.update(cfg,t,live);
+      }
+    }catch(e){ console.error(e); }
+    requestAnimationFrame(frame);
+  }
+  function trackPlay(cfg,f,sdt){
+    const L=S.lab, wsn=Math.sign(P.motor.w);
+    if(S.step===5){
+      if(P.on&&!cfg.short){ P.failT+=sdt; if(f>=0.85){ L.okT+=sdt; if(L.okT>1.2&&!S.cleared[5]){ S.cleared[5]=true; L.firstDir=wsn; showToast('✔ The fan started by itself and is running at full speed!'); fb({items:[good(`The field rotates ${dirName(cfg.an.dir)}; the rotor follows it, just a little slower (slip).`),good('Next: the Fault lab. Break the capacitor and see what physics does.')]}); renderNoteButtons(); renderStepper(); } }
+        else L.okT=0;
+        if(P.failT>9&&f<0.3&&!S.failShown){ S.failShown=true; const d=diagCap(S,MODES.cap); fb({items:[bad('The fan has not started after a long time.'),...d.items.filter(x=>x.k!=='good')]}); }
+      } else { P.failT=0; L.okT=0; }
+    }
+    if(S.step===6){
+      if(P.on&&!cfg.short){
+        if(S.fault!=='ok'&&f<0.03){ L.stallT+=sdt; if(L.stallT>3&&!L.stalled){ L.stalled=true; showToast('Stalled! One pulsating field gives no starting torque.'); renderNote(); } } else if(f>0.03) L.stallT=0;
+        if(S.fault!=='ok'&&L.stalled&&f>=0.3&&!L.started){ L.started=true; showToast('✔ It runs! The push broke the symmetry between the twin fields.'); renderNote(); }
+        if(S.fault==='ok'&&f>=0.8&&L.firstDir&&wsn!==L.firstDir&&!L.reversed){ L.reversed=true; showToast('✔ Reversed! Swapping one winding flips which way the field turns.'); renderNote(); }
+      }
+      const all=L.stalled&&L.started&&L.reversed; if(all!==S.cleared[6]){ S.cleared[6]=all; renderNoteButtons(); }
+    }
+  }
+  renderStage(); renderNote(); requestAnimationFrame(frame);
+  return {state:S,go,doCheck,power:P};
+}
+function autoMount(){ const r=document.getElementById('baf-app'); if(r) window.__baf=mount(r); }
+window.BuildACeilingFan={mount};
+if(document.readyState!=='loading') autoMount(); else document.addEventListener('DOMContentLoaded',autoMount);
+
+
+</script></body></html>
